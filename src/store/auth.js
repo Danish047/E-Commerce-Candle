@@ -26,3 +26,8 @@ export const useAuth = create(
     { name: 'auth' }
   )
 )
+
+// The API client refreshes or clears tokens directly in storage; mirror that here.
+if (typeof window !== 'undefined') {
+  window.addEventListener('auth:changed', (e) => useAuth.setState(e.detail))
+}
