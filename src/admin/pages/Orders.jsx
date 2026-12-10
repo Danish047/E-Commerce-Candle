@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { admin } from '../api'
 import { DownloadIcon, PlusIcon, ReceiptIcon } from '../components/Icons'
-import { Button, Empty, ErrorState, Input, PageHead, Pagination, SearchInput, Segmented, Select, StatusBadge, TableSkeleton, cx } from '../components/kit'
-import { fmtDateTime, inr, useDebounced, useFilters, useQuery } from '../hooks'
+import { Button, Empty, ErrorState, Input, PageHead, Pagination, SearchInput, Segmented, Select, StatusBadge, TableSkeleton, cx, payMethodLabel } from '../components/kit'
+import { fmtDate, fmtDateTime, inr, useDebounced, useFilters, useQuery } from '../hooks'
 import { toast } from '../store'
 
 const TABS = [
@@ -11,7 +11,7 @@ const TABS = [
 ]
 
 export default function Orders() {
-  const [f, setF] = useFilters({ page: 1, status: '', search: '', payment_method: '', payment_status: '', date_from: '', date_to: '' })
+  const [f, setF] = useFilters({ page: 1, status: '', search: '', payment_method: '', payment_status: '', date_from: '', date_to: '', section: '', custom: '', balance: '' })
   const [search, setSearch] = useState(f.search)
   const ds = useDebounced(search)
   useEffect(() => { if (ds !== f.search) setF({ search: ds }) }, [ds]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -19,6 +19,7 @@ export default function Orders() {
   const params = { ...f, page_size: 20 }
   const { data, loading, error, reload } = useQuery(() => admin.orders.list(params), [JSON.stringify(params)])
   const nav = useNavigate()
+  const sections = useQuery(() => admin.sections.list(), [])
   const [exporting, setExporting] = useState(false)
 
   const exportCsv = async () => {
@@ -34,7 +35,7 @@ export default function Orders() {
   }
 
   const counts = data?.status_counts || {}
-  const filtered = f.search || f.payment_method || f.payment_status || f.date_from || f.date_to
+  const filtered = f.search || f.payment_method || f.payment_status || f.date_from || f.date_to || f.section || f.custom || f.balance
 
   return (
     <>
@@ -56,21 +57,31 @@ export default function Orders() {
             <option value="">Any payment</option>
             <option value="razorpay">Paid online</option>
             <option value="cod">Cash on delivery</option>
+            <option value="offline">Offline (cash / UPI)</option>
           </Select>
           <Select value={f.payment_status} onChange={(e) => setF({ payment_status: e.target.value })} className="w-auto" aria-label="Payment status">
             <option value="">Paid or not</option>
             <option value="paid">Paid</option>
+            <option value="partial">Part paid</option>
             <option value="pending">Unpaid</option>
             <option value="failed">Failed</option>
             <option value="refunded">Refunded</option>
           </Select>
+          {sections.data?.length > 1 && (
+            <Select value={f.section} onChange={(e) => setF({ section: e.target.value })} className="w-auto" aria-label="Section">
+              <option value="">All sections</option>
+              {sections.data.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </Select>
+          )}
+          <Button variant={f.custom ? 'primary' : 'ghost'} onClick={() => setF({ custom: f.custom ? '' : '1' })}>Custom orders</Button>
+          <Button variant={f.balance ? 'primary' : 'ghost'} onClick={() => setF({ balance: f.balance ? '' : 'due' })}>Money due</Button>
           <div className="flex items-center gap-1.5">
             <Input type="date" value={f.date_from} onChange={(e) => setF({ date_from: e.target.value })} className="w-[150px]" aria-label="From date" />
             <span className="text-xs text-adm-muted">to</span>
             <Input type="date" value={f.date_to} onChange={(e) => setF({ date_to: e.target.value })} className="w-[150px]" aria-label="To date" />
           </div>
           {filtered && (
-            <Button variant="quiet" onClick={() => { setSearch(''); setF({ search: '', payment_method: '', payment_status: '', date_from: '', date_to: '' }) }}>
+            <Button variant="quiet" onClick={() => { setSearch(''); setF({ search: '', payment_method: '', payment_status: '', date_from: '', date_to: '', section: '', custom: '', balance: '' }) }}>
               Clear filters
             </Button>
           )}
@@ -100,10 +111,17 @@ export default function Orders() {
                       <td className="a-td tabular text-right">{o.items_count}</td>
                       <td className="a-td tabular text-right font-semibold">{inr(o.total)}</td>
                       <td className="a-td">
-                        <span className="block text-xs text-adm-muted">{o.payment_method === 'cod' ? 'Cash on delivery' : 'Online'}</span>
+                        <span className="block text-xs text-adm-muted">{payMethodLabel(o.payment_method)}</span>
                         <StatusBadge kind="payment" status={o.payment_status} />
+                        {o.balance > 0 && o.amount_paid > 0 && o.status !== 'cancelled' && <span className="tabular mt-0.5 block text-xs font-medium text-warn">{inr(o.balance)} due</span>}
                       </td>
-                      <td className="a-td"><StatusBadge status={o.status} /></td>
+                      <td className="a-td">
+                        <StatusBadge status={o.status} />
+                        {o.production_status && o.status === 'processing' && <span className="mt-1 block"><StatusBadge kind="production" status={o.production_status} /></span>}
+                        {o.due_date && o.status === 'processing' && (
+                          <span className={cx('mt-1 block text-xs', o.due_date < new Date().toISOString().slice(0, 10) ? 'font-semibold text-bad' : 'text-adm-muted')}>Due {fmtDate(o.due_date)}</span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

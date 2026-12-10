@@ -136,14 +136,15 @@ Response:
 ```
 `razorpay` is `null` for COD.
 
-**Order**
+**Order** (`offline` and `partial` only appear on orders the shop adds by hand; custom items have `product_id: null` and `slug: ""`)
 ```json
 {
   "id": 1, "order_number": "LUM10241", "email": "…",
-  "items": [{ "product_id": 1, "slug": "monsoon-chai", "name": "Monsoon Chai", "color": "#C99A6B", "size": "200g", "price": 899, "quantity": 2, "line_total": 1798 }],
+  "items": [{ "product_id": 1, "slug": "monsoon-chai", "name": "Monsoon Chai", "color": "#C99A6B", "size": "200g", "price": 899, "quantity": 2, "line_total": 1798, "is_custom": false, "details": "" }],
   "subtotal": 1798, "discount": 180, "coupon_code": "WELCOME10", "shipping": 0, "total": 1618,
+  "amount_paid": 0, "balance": 1618,
   "shipping_address": { … }, "gift_note": "",
-  "payment_method": "razorpay", "payment_status": "pending | paid | failed",
+  "payment_method": "razorpay | cod | offline", "payment_status": "pending | partial | paid | failed | refunded",
   "status": "pending | processing | shipped | delivered | cancelled",
   "tracking_url": null,
   "created_at": "2026-09-29T10:00:00Z"

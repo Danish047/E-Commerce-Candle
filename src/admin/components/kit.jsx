@@ -214,12 +214,35 @@ export const ORDER_STATUS = {
 }
 export const PAYMENT_STATUS = {
   pending: { label: 'Unpaid', tone: 'warn' },
+  partial: { label: 'Part paid', tone: 'info' },
   paid: { label: 'Paid', tone: 'ok' },
   failed: { label: 'Failed', tone: 'bad' },
   refunded: { label: 'Refunded', tone: 'neutral' },
 }
+// Made-to-order steps (3D figurines etc.)
+export const PRODUCTION_STATUS = {
+  designing: { label: 'Designing', tone: 'ember' },
+  approval: { label: 'Waiting for approval', tone: 'warn' },
+  printing: { label: 'Printing', tone: 'info' },
+  finishing: { label: 'Painting & finishing', tone: 'info' },
+  ready: { label: 'Ready', tone: 'ok' },
+}
+export const LEAD_STATUS = {
+  new: { label: 'New', tone: 'ember' },
+  contacted: { label: 'Contacted', tone: 'info' },
+  quoted: { label: 'Quote sent', tone: 'warn' },
+  won: { label: 'Won', tone: 'ok' },
+  lost: { label: 'Lost', tone: 'neutral' },
+}
+export const SOURCES = {
+  website: 'Website', instagram: 'Instagram', whatsapp: 'WhatsApp', phone: 'Phone call', walkin: 'Walk-in', referral: 'Referral', other: 'Other',
+}
+export const PAY_METHODS = { cash: 'Cash', upi: 'UPI', bank: 'Bank transfer', razorpay: 'Razorpay', other: 'Other' }
+export const payMethodLabel = (m) => ({ cod: 'Cash on delivery', razorpay: 'Online (Razorpay)', offline: 'Offline (cash / UPI)' }[m] || m)
+
+const BADGE_MAPS = { order: ORDER_STATUS, payment: PAYMENT_STATUS, production: PRODUCTION_STATUS, lead: LEAD_STATUS }
 export function StatusBadge({ status, kind = 'order' }) {
-  const m = (kind === 'order' ? ORDER_STATUS : PAYMENT_STATUS)[status] || { label: status, tone: 'neutral' }
+  const m = (BADGE_MAPS[kind] || ORDER_STATUS)[status] || { label: status, tone: 'neutral' }
   return <Badge tone={m.tone} dot>{m.label}</Badge>
 }
 

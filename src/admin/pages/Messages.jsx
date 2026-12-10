@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { admin } from '../api'
 import { CheckIcon, InboxIcon, MailIcon, PhoneIcon, RefreshIcon, TrashIcon } from '../components/Icons'
 import {
@@ -12,6 +13,7 @@ const TOPIC = { order: 'Order help', bulk: 'Bulk / corporate', custom: 'Custom c
 function Thread({ m, onUpdate, onDelete }) {
   const [note, setNote] = useState(m.admin_note || '')
   const [busy, setBusy] = useState(false)
+  const nav = useNavigate()
   useEffect(() => setNote(m.admin_note || ''), [m.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const patch = async (data, msg) => {
@@ -49,6 +51,9 @@ function Thread({ m, onUpdate, onDelete }) {
           <a href={`mailto:${m.email}?subject=${subject}&body=${body}`} className="a-btn-primary"><MailIcon /> Reply by email</a>
           {wa && <a href={wa} target="_blank" rel="noreferrer" className="a-btn-ghost">WhatsApp</a>}
           {m.phone && <a href={`tel:${m.phone}`} className="a-btn-ghost"><PhoneIcon /> Call</a>}
+          <button type="button" className="a-btn-ghost" onClick={() => nav('/admin/leads?status=open&open=new', {
+            state: { prefill: { name: m.name, phone: m.phone || '', email: m.email || '', requirement: m.message, source: 'website' } },
+          })}>Make it a lead</button>
         </div>
 
         <div>

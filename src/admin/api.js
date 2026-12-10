@@ -147,8 +147,10 @@ export const admin = {
     create: (data) => http.post('/orders/', data), // staff only: add an order by hand
     update: (num, data) => http.patch(`/orders/${num}/`, data),
     note: (num, message) => http.post(`/orders/${num}/note/`, { message }),
+    payment: (num, data) => http.post(`/orders/${num}/payments/`, data), // advance, balance or part payment
     export: (params) => download('/orders/export/', params, 'orders.csv'),
   },
+  leads: { ...crud('leads'), note: (id, message) => http.post(`/leads/${id}/note/`, { message }) },
   coupons: crud('coupons'),
   customers: {
     list: (params) => http.get('/customers/', params),

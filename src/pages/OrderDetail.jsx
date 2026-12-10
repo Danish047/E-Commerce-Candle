@@ -27,7 +27,10 @@ export default function OrderDetail() {
       </div>
       <p className="mt-1 text-sm text-cocoa-soft">
         Placed on {new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
-        {o.payment_method === 'cod' ? 'Cash on delivery' : `Paid online (${o.payment_status})`}
+        {o.payment_status === 'paid' ? 'Paid'
+          : o.payment_status === 'partial' ? `${inr(o.amount_paid)} paid · ${inr(o.balance)} due`
+            : o.payment_method === 'cod' ? 'Cash on delivery'
+              : o.payment_method === 'offline' ? 'Pay on confirmation' : `Online payment ${o.payment_status}`}
       </p>
 
       {o.status !== 'cancelled' && (
@@ -47,12 +50,13 @@ export default function OrderDetail() {
 
       <div className="mt-12 grid gap-8 md:grid-cols-[1fr_280px]">
         <ul className="divide-y divide-sand rounded-2xl border border-sand px-5">
-          {o.items.map((i) => (
-            <li key={i.product_id} className="flex items-center gap-4 py-4">
+          {o.items.map((i, n) => (
+            <li key={`${i.product_id ?? 'c'}-${n}`} className="flex items-center gap-4 py-4">
               <div className="h-16 w-14 overflow-hidden rounded-lg"><CandleImage product={i} /></div>
               <div className="flex-1">
-                <Link to={`/product/${i.slug}`} className="font-medium hover:underline">{i.name}</Link>
-                <p className="text-xs text-cocoa-soft">{i.size} · {inr(i.price)} × {i.quantity}</p>
+                {i.slug ? <Link to={`/product/${i.slug}`} className="font-medium hover:underline">{i.name}</Link> : <span className="font-medium">{i.name}</span>}
+                <p className="text-xs text-cocoa-soft">{i.is_custom ? 'Made for you' : i.size} · {inr(i.price)} × {i.quantity}</p>
+                {i.details && <p className="mt-1 whitespace-pre-line text-xs text-cocoa-soft">{i.details}</p>}
               </div>
               <span className="font-medium">{inr(i.line_total)}</span>
             </li>
@@ -64,10 +68,14 @@ export default function OrderDetail() {
             {o.discount > 0 && <div className="flex justify-between text-green-700"><span>Discount {o.coupon_code && `(${o.coupon_code})`}</span><span>−{inr(o.discount)}</span></div>}
             <div className="flex justify-between"><span>Shipping</span><span>{o.shipping ? inr(o.shipping) : 'Free'}</span></div>
             <div className="flex justify-between border-t border-sand pt-2 text-base font-semibold"><span>Total</span><span>{inr(o.total)}</span></div>
+            {o.amount_paid > 0 && o.balance > 0 && <>
+              <div className="flex justify-between"><span>Paid</span><span>{inr(o.amount_paid)}</span></div>
+              <div className="flex justify-between font-semibold"><span>Balance due</span><span>{inr(o.balance)}</span></div>
+            </>}
           </div>
           <div>
             <p className="mb-1 font-semibold">Shipping to</p>
-            <p className="text-cocoa-soft">{a.name}<br />{a.line1}{a.line2 && <>, {a.line2}</>}<br />{a.city}, {a.state} {a.pincode}<br />{a.phone}</p>
+            <p className="text-cocoa-soft">{a.name}<br />{a.line1 && <>{a.line1}{a.line2 && <>, {a.line2}</>}<br />{[a.city, a.state].filter(Boolean).join(', ')} {a.pincode}<br /></>}{a.phone}</p>
           </div>
           {o.gift_note && <div><p className="mb-1 font-semibold">🎁 Gift note</p><p className="italic text-cocoa-soft">"{o.gift_note}"</p></div>}
         </div>

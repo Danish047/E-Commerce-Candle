@@ -6,7 +6,7 @@ import { useDebounced, useQuery } from '../hooks'
 import { useAdminAuth } from '../store'
 import {
   BoxIcon, CloseIcon, ImageIcon, CogIcon, ExternalIcon, HomeIcon, InboxIcon, LayersIcon, LogoutIcon, MailIcon, MenuIcon,
-  ReceiptIcon, SearchIcon, SparkIcon, StarIcon, TagIcon, UsersIcon,
+  ReceiptIcon, TargetIcon, SearchIcon, SparkIcon, StarIcon, TagIcon, UsersIcon,
 } from './Icons'
 import { Avatar, ConfirmHost, Jar, Menu, StatusBadge, Toaster, cx } from './kit'
 import { inr } from '../hooks'
@@ -17,6 +17,7 @@ const NAV = [
     title: 'Sell',
     items: [
       { to: '/admin/orders', label: 'Orders', icon: ReceiptIcon, badge: 'orders' },
+      { to: '/admin/leads', label: 'Leads', icon: TargetIcon, badge: 'leads' },
       { to: '/admin/products', label: 'Products', icon: BoxIcon },
       { to: '/admin/sections', label: 'Sections', icon: SparkIcon },
       { to: '/admin/customers', label: 'Customers', icon: UsersIcon },

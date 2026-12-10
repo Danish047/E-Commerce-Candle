@@ -17,6 +17,8 @@ export const LayersIcon = I(<><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 13l9 5 
 export const SparkIcon = I(<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18" /></>)
 export const CogIcon = I(<><circle cx="12" cy="12" r="3" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /><circle cx="12" cy="12" r="6.5" /></>)
 export const SearchIcon = I(<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>)
+export const TargetIcon = I(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" /></>)
+export const CalendarIcon = I(<><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>)
 export const PlusIcon = I(<path d="M12 5v14M5 12h14" />)
 export const CloseIcon = I(<path d="M6 6l12 12M18 6L6 18" />)
 export const MenuIcon = I(<path d="M4 7h16M4 12h16M4 17h10" />)
