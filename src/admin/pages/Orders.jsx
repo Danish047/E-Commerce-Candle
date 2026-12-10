@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { admin } from '../api'
-import { DownloadIcon, ReceiptIcon } from '../components/Icons'
+import { DownloadIcon, PlusIcon, ReceiptIcon } from '../components/Icons'
 import { Button, Empty, ErrorState, Input, PageHead, Pagination, SearchInput, Segmented, Select, StatusBadge, TableSkeleton, cx } from '../components/kit'
 import { fmtDateTime, inr, useDebounced, useFilters, useQuery } from '../hooks'
 import { toast } from '../store'
@@ -39,7 +39,10 @@ export default function Orders() {
   return (
     <>
       <PageHead title="Orders" subtitle="Pack, ship and track every order."
-        actions={<Button variant="ghost" icon={DownloadIcon} loading={exporting} onClick={exportCsv}>Export CSV</Button>} />
+        actions={<>
+          <Button variant="ghost" icon={DownloadIcon} loading={exporting} onClick={exportCsv}>Export CSV</Button>
+          <Button variant="accent" icon={PlusIcon} onClick={() => nav('/admin/orders/new')}>New order</Button>
+        </>} />
 
       <div className="mb-4">
         <Segmented value={f.status} onChange={(status) => setF({ status })}

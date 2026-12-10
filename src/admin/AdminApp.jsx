@@ -8,6 +8,7 @@ import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Orders from './pages/Orders'
 import OrderView from './pages/OrderView'
+import NewOrder from './pages/NewOrder'
 import Products from './pages/Products'
 import ProductEditor from './pages/ProductEditor'
 import Customers from './pages/Customers'
@@ -50,6 +51,7 @@ export default function AdminApp() {
       <Route element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
         <Route index element={<Dashboard />} />
         <Route path="orders" element={<Orders />} />
+        <Route path="orders/new" element={<NewOrder />} />
         <Route path="orders/:orderNumber" element={<OrderView />} />
         <Route path="products" element={<Products />} />
         <Route path="products/:id" element={<ProductEditor />} />

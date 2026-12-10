@@ -56,7 +56,7 @@ function printSlip(o) {
     .note{margin-top:24px;padding:14px;border:1px dashed #C8763B;border-radius:8px}
   </style></head><body>
     <h1>${BRAND.name}</h1><p class="muted">${BRAND.email}</p>
-    <div class="grid"><div><b>Ship to</b><br>${a.name}<br>${a.line1}${a.line2 ? '<br>' + a.line2 : ''}<br>${a.city}, ${a.state} ${a.pincode}<br>${a.phone}</div>
+    <div class="grid"><div><b>Ship to</b><br>${a.name}<br>${a.line1 || a.city ? `${a.line1}${a.line2 ? '<br>' + a.line2 : ''}<br>${[a.city, a.state].filter(Boolean).join(', ')} ${a.pincode}<br>` : ''}${a.phone}</div>
     <div style="text-align:right"><b>Order ${o.order_number}</b><br>${new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}<br>
     ${o.payment_method === 'cod' ? `<b>Collect ₹${o.total.toLocaleString('en-IN')} on delivery</b>` : 'Paid online'}</div></div>
     <table><thead><tr><th>Candle</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
@@ -214,7 +214,9 @@ export default function OrderView() {
 
           <Panel title="Ship to">
             <address className="text-sm not-italic leading-relaxed">
-              {a.name}<br />{a.line1}{a.line2 && <><br />{a.line2}</>}<br />{a.city}, {a.state} {a.pincode}<br />
+              {a.name}<br />
+              {a.line1 || a.city ? <>{a.line1}{a.line2 && <><br />{a.line2}</>}<br />{[a.city, a.state].filter(Boolean).join(', ')} {a.pincode}<br /></>
+                : <span className="text-adm-muted">No address (handed over in person)<br /></span>}
               <span className="text-adm-muted">{a.phone}</span>
             </address>
             {(o.tracking_url || o.courier) && (

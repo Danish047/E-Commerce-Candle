@@ -144,6 +144,7 @@ export const admin = {
   orders: {
     list: (params) => http.get('/orders/', params),
     get: (num) => http.get(`/orders/${num}/`),
+    create: (data) => http.post('/orders/', data), // staff only: add an order by hand
     update: (num, data) => http.patch(`/orders/${num}/`, data),
     note: (num, message) => http.post(`/orders/${num}/note/`, { message }),
     export: (params) => download('/orders/export/', params, 'orders.csv'),
