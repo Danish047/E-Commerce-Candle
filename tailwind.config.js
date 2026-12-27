@@ -4,11 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#FBF7F1',
-        wax: '#F3E9DC',
-        sand: '#E6D5C0',
-        ember: { DEFAULT: '#C8763B', dark: '#A65E2B', light: '#F6E3D2' },
-        cocoa: { DEFAULT: '#3B2A20', soft: '#6B5646' },
+        // Storefront colours are CSS variables (see index.css), so the 3D section can swap all of them at once.
+        cream: 'rgb(var(--c-cream) / <alpha-value>)',
+        wax: 'rgb(var(--c-wax) / <alpha-value>)',
+        sand: 'rgb(var(--c-sand) / <alpha-value>)',
+        ember: { DEFAULT: 'rgb(var(--c-ember) / <alpha-value>)', dark: 'rgb(var(--c-ember-dark) / <alpha-value>)', light: 'rgb(var(--c-ember-light) / <alpha-value>)' },
+        cocoa: { DEFAULT: 'rgb(var(--c-cocoa) / <alpha-value>)', soft: 'rgb(var(--c-cocoa-soft) / <alpha-value>)' },
+        filament: '#FF7A45',
         sage: '#8A9A7B',
         // Admin panel
         adm: {
@@ -27,8 +29,8 @@ export default {
         info: { DEFAULT: '#4D6B88', soft: '#E1E9F1' },
       },
       fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-display)'],
+        sans: ['var(--font-body)'],
         ui: ['"Instrument Sans"', 'Inter', 'system-ui', 'sans-serif'],
       },
       keyframes: {
