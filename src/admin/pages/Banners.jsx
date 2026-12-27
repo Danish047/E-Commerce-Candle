@@ -15,6 +15,17 @@ const toLocal = (iso) => {
 }
 const toIso = (v) => (v ? new Date(v).toISOString() : null)
 
+// Warns before saving when a link is a web page or an expired link instead of an image.
+function LinkCheck({ url, label }) {
+  const [bad, setBad] = useState(false)
+  return (
+    <>
+      <img key={url} src={url} alt="" className="hidden" onLoad={() => setBad(false)} onError={() => setBad(true)} />
+      {bad && <p role="alert" className="rounded-lg bg-bad-soft p-3 text-sm text-bad">{label} image does not open. Upload it to Cloudinary and paste the link that starts with https://res.cloudinary.com/</p>}
+    </>
+  )
+}
+
 function scheduleState(x) {
   const now = Date.now()
   if (!x.is_active) return ['Off', 'neutral']
@@ -110,6 +121,7 @@ function Editor({ kind, item, onClose, onSaved }) {
               <Field label="Title" required error={errors.title}><Input {...bind('title')} /></Field>
             </div>
             <Field label="Subtitle" error={errors.subtitle}><Textarea rows={2} {...bind('subtitle')} /></Field>
+            {['image_desktop', 'image_mobile'].map((k) => form[k] && <LinkCheck key={k} url={form[k]} label={k === 'image_desktop' ? 'Desktop' : 'Mobile'} />)}
             <Field label="Desktop image URL" required hint="Wide, at least 1600px" error={errors.image_desktop}><Input {...bind('image_desktop')} placeholder="https://res.cloudinary.com/…" /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Mobile image URL" hint="Optional, portrait" error={errors.image_mobile}><Input {...bind('image_mobile')} /></Field>
