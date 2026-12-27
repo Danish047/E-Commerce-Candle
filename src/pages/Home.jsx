@@ -10,6 +10,8 @@ import {
   ComingSoonBadge, CustomOrderCTA, ProductRail, SectionGrid, SectionIntro, SectionTabs, WhatWeDo, whatsappLink,
 } from '../components/Sections'
 import { sectionBySlug, useStorefront } from '../store/storefront'
+import { is3D } from '../store/theme'
+import { Asks3D, Hero3D, Steps3D } from '../components/Print3D'
 
 // Placeholder photos (Unsplash, free licence). Swap these for your own shoots.
 const img = (id, w = 1200) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`
@@ -56,8 +58,8 @@ function SectionHead({ eyebrow, title, sub, link, linkText }) {
 
 function DefaultHero() {
   return (
-    <section className="relative overflow-hidden bg-wax">
-      <div className="container-x grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
+    <section className="under-nav relative overflow-hidden">
+      <div className="container-x grid items-center gap-10 pb-12 pt-28 lg:grid-cols-2 lg:pb-16">
         <div>
           <p className="mb-4 inline-flex rounded-full bg-ember-light px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-cocoa">
             New drop · Trending on Insta
@@ -113,7 +115,7 @@ function CandleHome() {
   return (
     <>
       {/* Diwali specials — shown first */}
-      <section className="mt-12 bg-gradient-to-b from-[#fbeee0] to-transparent py-10 sm:mt-16">
+      <section className="pt-10">
         <div className="container-x">
           <SectionHead
             eyebrow={<span className="inline-flex items-center gap-2"><GiftIcon className="h-4 w-4" /> 🪔 Diwali specials</span>}
@@ -153,7 +155,7 @@ function CandleHome() {
               <Link
                 key={c.slug}
                 to={`/shop?category=${c.slug}`}
-                className="group rounded-2xl p-5 text-center transition hover:-translate-y-1 hover:shadow-md"
+                className="group rounded-2xl border border-white/80 p-5 text-center transition hover:-translate-y-1"
                 style={{ background: familyColors[c.slug] || '#F3E9DC' }}
               >
                 <p className="font-serif text-2xl font-semibold text-cocoa">{c.name}</p>
@@ -168,7 +170,7 @@ function CandleHome() {
       <section className="container-x mt-24">
         <div className="grid gap-6 md:grid-cols-3">
           {vibes.map(([t, d]) => (
-            <div key={t} className="rounded-2xl border border-sand bg-white/60 p-6">
+            <div key={t} className="glass rounded-3xl p-6">
               <p className="font-serif text-2xl font-semibold text-cocoa">{t}</p>
               <p className="mt-2 text-cocoa-soft">{d}</p>
             </div>
@@ -215,7 +217,8 @@ function AllSections({ sections, onPick }) {
   return (
     <div className="container-x space-y-16 pt-10">
       {live.map((s) => (
-        <section key={s.slug}>
+        // The 3D row keeps its own look even when it sits next to candles
+        <section key={s.slug} data-shop={is3D(s.slug) ? '3d' : undefined} className={is3D(s.slug) ? 'full-bleed bg-cream py-12' : ''}>
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <h2 className="section-title flex items-center gap-3"><span aria-hidden>{s.icon}</span> {s.name}</h2>
@@ -253,7 +256,7 @@ function GeneralSection({ section }) {
   const soon = section.status === 'coming_soon'
   return (
     <div className="container-x pt-10">
-      <SectionIntro section={section} />
+      {!is3D(section.slug) && <SectionIntro section={section} />}
       {soon ? (
         <div className="mb-12 rounded-3xl bg-wax p-8 text-center">
           <p className="font-serif text-2xl font-semibold">We are setting this up</p>
@@ -268,6 +271,7 @@ function GeneralSection({ section }) {
       ) : (
         <div className="mb-16"><SectionGrid section={section} pageSize={12} /></div>
       )}
+      {is3D(section.slug) && <><Asks3D /><Steps3D /></>}
       {section.allow_custom_orders && <CustomOrderCTA section={section} />}
     </div>
   )
@@ -285,11 +289,16 @@ export default function Home() {
   // ?section=3d-printing keeps the tab in the URL, so a link can be shared on Instagram / WhatsApp.
   const pick = (next, scroll = true) => {
     setParams(next ? { section: next } : {}, { replace: true, preventScrollReset: true })
-    if (scroll) document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // Layout jumps to the top on a section change (3D opens on its own hero); the other tabs go back to the product list.
+    // It happens behind the transition cover, so the jump is never seen.
+    if (scroll && !is3D(next)) {
+      requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('explore')?.scrollIntoView({ block: 'start' })))
+    }
   }
 
   // Backend without sections (or still loading): keep the classic candle home page.
   const hasSections = sections.length > 0
+  const threeD = is3D(slug) && (!loaded || !!active)
 
   let content
   if (!loaded) content = <Spinner />
@@ -299,27 +308,27 @@ export default function Home() {
 
   return (
     <>
-      <BannerSlider placement="home_hero" fallback={<DefaultHero />} />
+      {threeD ? <Hero3D section={active} /> : <BannerSlider placement="home_hero" fallback={<DefaultHero />} />}
 
       {/* Trust strip */}
-      <section className="border-y border-sand bg-cream">
-        <div className="container-x grid grid-cols-2 gap-6 py-6 text-sm lg:grid-cols-4">
+      {!threeD && <section className="container-x relative z-10 mt-4">
+        <div className="glass grid grid-cols-2 gap-x-4 gap-y-5 rounded-[24px] p-5 text-sm sm:px-7 lg:grid-cols-4">
           {TRUST.map(([Icon, text]) => (
             <div key={text} className="flex items-center gap-3 text-cocoa">
               <Icon className="h-6 w-6 shrink-0 text-ember" /> {text}
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
-      {hasSections && <WhatWeDo sections={sections} onPick={pick} />}
+      {hasSections && !threeD && <WhatWeDo sections={sections} onPick={pick} />}
 
       {hasSections && (
-        <div id="explore" className="mt-16 scroll-mt-24">
-          <div className="container-x mb-4">
+        <div id="explore" className={`scroll-mt-24 ${threeD ? 'mt-4' : 'mt-16'}`}>
+          {!threeD && <div className="container-x mb-4">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ember">Shop</p>
             <h2 className="section-title mt-2">Explore our products</h2>
-          </div>
+          </div>}
           <SectionTabs sections={sections} active={activeSlug} onPick={(s) => pick(s)} />
         </div>
       )}

@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { discountPct, inr, useApi } from '../utils/helpers'
 import { useCart } from '../store/cart'
 import { useAuth } from '../store/auth'
 import { useStorefront } from '../store/storefront'
+import { themeFor, useTheme } from '../store/theme'
 import CandleImage from '../components/CandleImage'
+import { sized } from '../utils/image'
 import ProductCard from '../components/ProductCard'
 import { QtyControl } from '../components/CartDrawer'
 import { Badge, ErrorBox, Spinner, Stars } from '../components/ui'
@@ -78,9 +80,9 @@ function Reviews({ product }) {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="section-title">Reviews</h2>
-          <div className="mt-2 flex items-center gap-2 text-cocoa-soft">
+          {product.reviews_count > 0 && <div className="mt-2 flex items-center gap-2 text-cocoa-soft">
             <Stars value={product.rating} /> <span>{product.rating} · {product.reviews_count} reviews</span>
-          </div>
+          </div>}
         </div>
         {user ? (
           <button onClick={() => setOpen((o) => !o)} className="btn-outline">Write a review</button>
@@ -98,7 +100,7 @@ function Reviews({ product }) {
             ))}
           </div>
           <input className="input" placeholder="Title (optional)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          <textarea required rows={4} className="input" placeholder="How did it smell? How was the burn?"
+          <textarea required rows={4} className="input" placeholder={!product.section_type || product.section_type === 'candle' ? 'How did it smell? How was the burn?' : 'How is the likeness and finish?'}
             value={form.comment} onChange={(e) => setForm({ ...form, comment: e.target.value })} />
           {msg && <p className="text-sm text-red-600">{msg}</p>}
           <button disabled={busy} className="btn-primary">{busy ? 'Posting…' : 'Post review'}</button>
@@ -106,7 +108,7 @@ function Reviews({ product }) {
       )}
 
       {loading ? <Spinner /> : error ? <ErrorBox error={error} onRetry={reload} /> : data.length === 0 ? (
-        <p className="text-cocoa-soft">No reviews yet. Be the first to share how it smells!</p>
+        <p className="text-cocoa-soft">No reviews yet. Be the first to write one.</p>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {data.map((r) => (
@@ -131,10 +133,13 @@ export default function ProductDetail() {
   const navigate = useNavigate()
   const add = useCart((s) => s.add)
   const [qty, setQty] = useState(1)
+  const [shot, setShot] = useState(0)
+  useEffect(() => { setShot(0) }, [slug])
   const { data: p, loading, error, reload } = useApi(() => api.catalog.product(slug), [slug])
   const related = useApi(() => api.catalog.related(slug), [slug])
   const { sections, load } = useStorefront()
   useEffect(() => { load() }, [load])
+  useLayoutEffect(() => { if (p) useTheme.getState().setTheme(themeFor(p.section)) }, [p])
 
   if (loading) return <Spinner />
   if (error?.status === 404) return <NotFound />
@@ -154,19 +159,31 @@ export default function ProductDetail() {
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className="relative aspect-square overflow-hidden rounded-3xl lg:sticky lg:top-32 lg:self-start">
-          <CandleImage product={p} flame />
+        <div className="glass rounded-[30px] p-3 lg:sticky lg:top-32 lg:self-start">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[20px]">
+          <CandleImage product={p.images?.length ? { ...p, images: [p.images[shot] || p.images[0]] } : p} flame width={1000} />
           <div className="absolute left-4 top-4 flex gap-2">
             {p.is_bestseller && <Badge tone="dark">Bestseller</Badge>}
             {p.is_new && <Badge tone="sage">New</Badge>}
           </div>
         </div>
+        {p.images?.length > 1 && (
+          <div className="mt-3 flex gap-2 overflow-x-auto">
+            {p.images.map((u, i) => (
+              <button key={u} onClick={() => setShot(i)} aria-label={`Photo ${i + 1}`} aria-pressed={i === shot}
+                className={`h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 ${i === shot ? 'border-ember' : 'border-transparent'}`}>
+                <img src={sized(u, 200)} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
 
         <div>
-          <a href="#reviews" className="flex items-center gap-2 text-sm text-cocoa-soft">
+          {p.reviews_count > 0 && <a href="#reviews" className="flex items-center gap-2 text-sm text-cocoa-soft">
             <Stars value={p.rating} /> {p.rating} ({p.reviews_count} reviews)
-          </a>
-          <h1 className="mt-2 font-serif text-5xl font-semibold leading-tight">{p.name}</h1>
+          </a>}
+          <h1 className="mt-2 font-serif text-4xl sm:text-5xl font-semibold leading-tight">{p.name}</h1>
           <p className="mt-2 text-lg italic text-cocoa-soft">{p.tagline}</p>
 
           <div className="mt-5 flex items-baseline gap-3">
