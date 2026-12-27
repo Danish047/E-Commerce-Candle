@@ -3,6 +3,34 @@
 @tailwind utilities;
 
 @layer base {
+  /* Candle look (default) */
+  :root {
+    --c-cream: 251 247 241;
+    --c-wax: 243 233 220;
+    --c-sand: 230 213 192;
+    --c-ember: 200 118 59;
+    --c-ember-dark: 166 94 43;
+    --c-ember-light: 246 227 210;
+    --c-cocoa: 59 42 32;
+    --c-cocoa-soft: 107 86 70;
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-body: Inter, system-ui, sans-serif;
+  }
+  /* 3D printing look. Works on <html> (whole site) or on any block (e.g. the 3D row on the "All" tab). */
+  [data-shop="3d"] {
+    --c-cream: 6 32 36;
+    --c-wax: 13 48 53;
+    --c-sand: 58 96 100;
+    --c-ember: 245 184 92;
+    --c-ember-dark: 255 205 130;
+    --c-ember-light: 255 226 178;
+    --c-cocoa: 236 245 243;
+    --c-cocoa-soft: 172 198 197;
+    --font-display: Archivo, "Arial Black", system-ui, sans-serif;
+    --font-body: Archivo, system-ui, sans-serif;
+    font-family: var(--font-body);
+    color: rgb(var(--c-cocoa));
+  }
   html { -webkit-tap-highlight-color: transparent; }
   body { @apply bg-cream text-cocoa antialiased; }
 }
@@ -20,7 +48,7 @@
   .container-x { @apply mx-auto max-w-7xl px-4; }
   .section-title { @apply font-serif text-3xl font-semibold text-cocoa sm:text-4xl; }
   .chip {
-    @apply rounded-full border border-sand px-4 py-1.5 text-sm transition hover:border-cocoa;
+    @apply rounded-full border border-sand bg-white/40 px-4 py-1.5 text-sm transition hover:border-cocoa;
   }
   .chip-active { @apply border-cocoa bg-cocoa text-cream; }
   .prose-lite h2 { @apply mb-2 mt-8 font-serif text-2xl font-semibold; }
@@ -50,7 +78,87 @@
   .tabular { font-variant-numeric: tabular-nums; }
 }
 
+/* ─── Glass ───────────────────────────────────────────────────── */
+/* Blur is expensive on phones, so only the few pieces that float over content use it
+   (.glass-bar, .glass-panel). Cards (.glass) are plain see-through fills. */
+.glass, .glass-bar, .glass-panel { border: 1px solid rgb(255 255 255 / .75); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 10px 30px -18px rgb(var(--c-cocoa) / .35); }
+.glass { background: rgb(255 255 255 / .5); }
+.glass-bar { background: rgb(var(--c-cream) / .84); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+.glass-panel { border-radius: 26px; background: rgb(var(--c-cream) / .6); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+[data-shop="3d"] :is(.glass, .glass-bar, .glass-panel) { border-color: rgb(255 255 255 / .2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 16px 40px -20px rgb(0 0 0 / .6); }
+[data-shop="3d"] .glass { background: linear-gradient(160deg, rgb(255 255 255 / .13), rgb(255 255 255 / .04)); }
+[data-shop="3d"] .glass-bar { background: rgb(6 32 36 / .66); }
+[data-shop="3d"] .glass-panel { background: rgb(6 32 36 / .5); }
+
+/* Soft light behind the page, so there is something to see through the glass. One fixed layer, no images. */
+.shop-light { position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(48rem 40rem at 88% 12%, rgb(255 205 140 / .5), transparent 70%), radial-gradient(44rem 40rem at 4% 62%, rgb(244 196 180 / .42), transparent 70%); }
+[data-shop="3d"] .shop-light {
+  background: radial-gradient(46rem 40rem at 90% 20%, rgb(245 184 92 / .16), transparent 70%), radial-gradient(52rem 46rem at 0% 65%, rgb(40 150 155 / .3), transparent 70%); }
+
+/* The hero photo runs behind the floating menu */
+.under-nav { margin-top: -72px; }
+.hero-3d-shade { background: linear-gradient(to top, rgb(var(--c-cream)) 0, rgb(var(--c-cream) / 0) 38%); }
+
+/* Banner text sits on clear glass, so it stays readable on any photo */
+.banner-glass { padding: 26px 28px; border-radius: 26px; border: 1px solid rgb(255 255 255 / .3); background: rgb(30 18 10 / .34); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.banner-light { background: radial-gradient(60% 90% at 75% 45%, #c8763b, #5a3520 60%, #3b2a20); }
+
+/* ─── 3D section: deep teal, clear acrylic, warm lamp light ───── */
+[data-shop="3d"] .font-serif { font-stretch: 112%; font-weight: 650; letter-spacing: -0.02em; font-size-adjust: 0.44; }
+[data-shop="3d"] .btn-primary { background: rgb(var(--c-ember)); color: #06201f; }
+[data-shop="3d"] .btn-primary:hover { background: rgb(var(--c-ember-dark)); }
+[data-shop="3d"] .bg-ember { color: #06201f; }
+[data-shop="3d"] .bg-sage { background: rgb(6 32 36 / .7); color: #fff; }
+[data-shop="3d"] :is(.bg-white, .bg-white\/70, .input) { background-color: rgb(255 255 255 / .08); }
+[data-shop="3d"] select option { background: #0d3035; }
+[data-shop="3d"] .bg-cocoa\/40 { background-color: rgb(0 0 0 / .55); }
+[data-shop="3d"] .text-red-600 { color: #ffb4a8; }
+[data-shop="3d"] .text-green-700 { color: #9fe0b4; }
+[data-shop="3d"] .bg-wax { background-color: rgb(var(--c-wax) / .7); }
+
+[data-shop="3d"] .chip:not(.chip-active) { background: rgb(255 255 255 / .07); }
+
+/* Dark blocks (footer, quote box) stay dark in both looks */
+[data-shop="3d"] .deep { --c-cocoa: 3 20 23; --c-cream: 236 245 243; --c-sand: 172 198 197; --c-cocoa-soft: 70 100 102; }
+[data-shop="3d"] .deep .input { background: #fff; }
+
+/* Row that runs edge to edge inside .container-x */
+.full-bleed { box-shadow: 0 0 0 100vmax rgb(var(--c-cream)); clip-path: inset(0 -100vmax); }
+
+/* ─── Loaders and page transitions ────────────────────────────── */
+.print-layer { transform-box: fill-box; transform-origin: left; animation: lay 1.5s ease-out infinite both; }
+@keyframes lay { 0% { transform: scaleX(0); } 14%, 88% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.print-head { animation: head-svg .4s ease-in-out infinite alternate; }
+@keyframes head-svg { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+
+.page-enter { animation: page-in .28s ease-out backwards; }
+@keyframes page-in { from { opacity: 0; } }
+
+.page-line { position: fixed; inset: 0 0 auto; z-index: 80; height: 3px; background: rgb(var(--c-ember)); transform-origin: left; pointer-events: none; animation: line .65s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes line { 0% { transform: scaleX(0); } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+.cover-print, .cover-glow { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.cover-print-sheet { position: absolute; inset: 0; display: grid; place-items: center; background: #06201f; color: #ecf5f3; animation: sheet-up .6s .4s steps(20) both; }
+.cover-print-rail { position: absolute; inset: auto 0 0; height: 100%; animation: rail-up .6s .4s steps(20) both; }
+.cover-print-rail::before { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: rgb(var(--c-ember)); }
+.cover-print-rail i { position: absolute; bottom: -12px; left: 0; width: 34px; height: 34px; background: #FF7A45; clip-path: polygon(0 0, 100% 0, 100% 60%, 62% 100%, 38% 100%, 0 60%); animation: head-x-lg .2s ease-in-out infinite alternate; }
+@keyframes sheet-up { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes rail-up { from { transform: none; } to { transform: translateY(-101%); } }
+@keyframes head-x-lg { from { left: 0; } to { left: calc(100% - 34px); } }
+
+@property --glow { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.cover-glow {
+  display: grid; place-items: center; background: #3B2A20; color: #FBF7F1;
+  -webkit-mask-image: radial-gradient(circle at 50% 48%, transparent var(--glow), #000 calc(var(--glow) + 18%));
+  mask-image: radial-gradient(circle at 50% 48%, transparent var(--glow), #000 calc(var(--glow) + 18%));
+  animation: glow-out .65s .38s cubic-bezier(.5, 0, .7, .4) both;
+}
+@keyframes glow-out { from { --glow: -18%; } to { --glow: 110%; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .cover-print, .cover-glow, .page-line { display: none; }
+  .page-enter, .print-layer, .print-head { animation: none !important; }
   .animate-flicker, .animate-rise, .animate-glow, .animate-reveal { animation: none !important; }
   .animate-marquee { animation-duration: 120s !important; }
 }
