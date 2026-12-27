@@ -19,8 +19,8 @@ export default function ProductCard({ product }) {
   const soldOut = product.stock <= 0 && !product.quote_only
 
   return (
-    <div className="group flex flex-col">
-      <Link to={`/product/${product.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-2xl">
+    <div className="glass group flex h-full flex-col rounded-[24px] p-2.5">
+      <Link to={`/product/${product.slug}`} state={{ section: product.section }} className="relative block aspect-[4/5] overflow-hidden rounded-[16px]">
         <CandleImage product={product} className="transition duration-500 group-hover:scale-105" />
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {product.occasions?.includes('diwali') && (
@@ -35,22 +35,24 @@ export default function ProductCard({ product }) {
         )}
       </Link>
 
-      <div className="mt-3 flex flex-1 flex-col">
-        <div className="flex items-center gap-1.5 text-xs text-cocoa-soft">
-          <Stars value={product.rating} size="text-xs" />
-          <span>({product.reviews_count})</span>
-        </div>
-        <Link to={`/product/${product.slug}`} className="mt-1 font-serif text-xl font-semibold leading-tight text-cocoa hover:text-ember">
+      <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-3">
+        {product.reviews_count > 0 && (
+          <div className="flex items-center gap-1.5 text-xs text-cocoa-soft">
+            <Stars value={product.rating} size="text-xs" />
+            <span>({product.reviews_count})</span>
+          </div>
+        )}
+        <Link to={`/product/${product.slug}`} state={{ section: product.section }} className="mt-1 font-serif text-lg sm:text-xl font-semibold leading-tight text-cocoa hover:text-ember">
           {product.name}
         </Link>
         <p className="mt-0.5 line-clamp-1 text-sm text-cocoa-soft">{subtitle(product)}</p>
-        <div className="mt-2 flex items-baseline gap-2">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-2">
           <span className="font-semibold text-cocoa">{product.quote_only ? 'Price on request' : inr(product.price)}</span>
           {off > 0 && <span className="text-sm text-cocoa-soft line-through">{inr(product.compare_price)}</span>}
           <span className="ml-auto text-xs text-cocoa-soft">{product.size}</span>
         </div>
         {product.quote_only ? (
-          <Link to={`/product/${product.slug}`}
+          <Link to={`/product/${product.slug}`} state={{ section: product.section }}
             className="mt-3 rounded-full bg-cocoa py-2 text-center text-sm font-medium text-cream transition hover:bg-ember">
             Get a quote
           </Link>

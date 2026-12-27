@@ -1,3 +1,6 @@
+import { useTheme } from '../store/theme'
+import { FlameLoader, PrintLoader } from './Loaders'
+
 export function Stars({ value = 0, size = 'text-sm' }) {
   return (
     <span className={`inline-flex ${size} leading-none`} aria-label={`${value} out of 5`}>
@@ -9,9 +12,10 @@ export function Stars({ value = 0, size = 'text-sm' }) {
 }
 
 export function Spinner({ label = 'Loading…' }) {
+  const Loader = useTheme((s) => s.theme) === '3d' ? PrintLoader : FlameLoader
   return (
-    <div className="flex items-center justify-center gap-3 py-16 text-cocoa-soft">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-sand border-t-ember" />
+    <div role="status" className="flex flex-col items-center justify-center gap-3 py-16 text-sm text-cocoa-soft">
+      <Loader className="h-16 w-14 text-ember" />
       {label}
     </div>
   )
@@ -51,7 +55,7 @@ export function Field({ label, error, children, hint }) {
 
 export function PageHeader({ eyebrow, title, subtitle }) {
   return (
-    <div className="bg-wax py-12 text-center sm:py-16">
+    <div className="py-12 text-center sm:py-14">
       {eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-ember">{eyebrow}</p>}
       <h1 className="font-serif text-4xl font-semibold text-cocoa sm:text-5xl">{title}</h1>
       {subtitle && <p className="mx-auto mt-3 max-w-xl px-4 text-cocoa-soft">{subtitle}</p>}

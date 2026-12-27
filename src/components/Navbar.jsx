@@ -5,7 +5,9 @@ import { cartCount, useCart } from '../store/cart'
 import { useAuth } from '../store/auth'
 import AnnouncementBar from './AnnouncementBar'
 import { useStorefront } from '../store/storefront'
-import { BagIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon } from './Icons'
+import { useSound } from '../store/sound'
+import { useTheme } from '../store/theme'
+import { BagIcon, CloseIcon, MenuIcon, MuteIcon, SearchIcon, SoundIcon, UserIcon } from './Icons'
 
 const baseLinks = [
   { to: '/shop', label: 'Shop All' },
@@ -27,6 +29,8 @@ export default function Navbar() {
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
   const [q, setQ] = useState('')
+  const theme = useTheme((s) => s.theme)
+  const { on: soundOn, toggle: toggleSound } = useSound()
   const navigate = useNavigate()
   const { pathname, search: qs } = useLocation()
 
@@ -47,8 +51,9 @@ export default function Navbar() {
           Free shipping above ₹999 · Use <b>WELCOME10</b> for 10% off your first order
         </div>
       } />
-      <nav className="border-b border-sand/70 bg-cream/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
+      <nav className="px-3 pt-2">
+        <div className="glass-bar mx-auto max-w-7xl rounded-[22px]">
+        <div className="flex h-14 items-center gap-4 px-4">
           <button className="lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu">
             <MenuIcon className="h-6 w-6" />
           </button>
@@ -59,13 +64,16 @@ export default function Navbar() {
 
           <div className="ml-8 hidden gap-7 lg:flex">
             {links.map((l) => (
-              <NavLink key={l.label} to={l.to} className="text-sm font-medium text-cocoa-soft transition hover:text-ember">
+              <NavLink key={l.label} to={l.to} className="text-sm font-medium text-cocoa transition hover:text-ember">
                 {l.label}
               </NavLink>
             ))}
           </div>
 
           <div className="ml-auto flex items-center gap-4 text-cocoa">
+            <button onClick={() => toggleSound(theme)} aria-pressed={soundOn} aria-label="Section sounds" title={soundOn ? 'Turn section sounds off' : 'Turn section sounds on'}>
+              {soundOn ? <SoundIcon /> : <MuteIcon />}
+            </button>
             <button onClick={() => setSearch((s) => !s)} aria-label="Search"><SearchIcon /></button>
             <Link to={user ? '/account' : '/login'} aria-label="Account" className="flex items-center gap-1.5">
               <UserIcon />
@@ -83,16 +91,17 @@ export default function Navbar() {
         </div>
 
         {search && (
-          <form onSubmit={submit} className="mx-auto max-w-7xl px-4 pb-4">
+          <form onSubmit={submit} className="px-4 pb-4">
             <input
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search scents like chai, rose, lavender…"
+              placeholder={theme === '3d' ? 'Search figurines, name plates, gifts…' : 'Search scents like chai, rose, lavender…'}
               className="w-full rounded-full border border-sand bg-white px-5 py-3 text-sm outline-none focus:border-ember"
             />
           </form>
         )}
+        </div>
       </nav>
 
       {/* Mobile menu */}

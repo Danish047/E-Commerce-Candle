@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { WHATSAPP_NUMBER } from '../api/config'
 import { useApi } from '../utils/helpers'
+import { is3D } from '../store/theme'
+import { sized } from '../utils/image'
 import ProductCard from './ProductCard'
 import { ErrorBox, Spinner } from './ui'
 
@@ -19,40 +21,34 @@ export function ComingSoonBadge({ className = '' }) {
   )
 }
 
-/** "What we do" — one card per line of work. */
+/** One photo tile per line of work, with its name on a glass label. */
+function WorkTile({ section: s, onPick }) {
+  const { data } = useApi(() => api.catalog.products({ section: s.slug, page_size: 1 }), [s.slug])
+  const photo = s.image || data?.results?.[0]?.images?.[0]
+  return (
+    <button onClick={() => onPick(s.slug)} data-shop={is3D(s.slug) ? '3d' : undefined}
+      className="group relative flex min-h-[340px] items-end overflow-hidden rounded-[28px] p-3 text-left sm:min-h-[400px]"
+      style={{ background: is3D(s.slug) ? 'rgb(var(--c-wax))' : s.accent_color || '#F3E9DC' }}>
+      {photo && <img src={sized(photo, 900)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />}
+      <span className="glass-panel relative block w-full p-5">
+        <span className="flex items-center gap-3">
+          <span className="flex-1 font-serif text-2xl font-semibold text-cocoa sm:text-3xl">{s.name}</span>
+          {s.status === 'coming_soon' && <ComingSoonBadge />}
+          <span className="rounded-full bg-cocoa px-4 py-2 text-sm font-semibold text-cream">{s.status === 'coming_soon' ? 'Know more' : 'Explore'}</span>
+        </span>
+        {s.tagline && <span className="mt-1 block text-sm text-cocoa">{s.tagline}</span>}
+      </span>
+    </button>
+  )
+}
+
 export function WhatWeDo({ sections, onPick }) {
   if (!sections.length) return null
   return (
-    <section className="container-x mt-14 sm:mt-20">
-      <div className="mb-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ember">What we do</p>
-        <h2 className="section-title mt-2">Handmade by us, for you</h2>
-      </div>
+    <section className="container-x mt-12 sm:mt-16">
+      <h2 className="section-title mb-6">Handmade by us, for you</h2>
       <div className={`grid gap-4 sm:grid-cols-2 ${sections.length >= 3 ? 'lg:grid-cols-3' : ''}`}>
-        {sections.map((s) => (
-          <button
-            key={s.slug}
-            onClick={() => onPick(s.slug)}
-            className="group flex overflow-hidden rounded-3xl text-left transition hover:-translate-y-1 hover:shadow-lg"
-            style={{ background: s.accent_color || '#F3E9DC' }}
-          >
-            <div className="flex flex-1 flex-col p-6">
-              <div className="flex items-center gap-3">
-                <span className="text-4xl leading-none" aria-hidden>{s.icon}</span>
-                {s.status === 'coming_soon' && <ComingSoonBadge />}
-              </div>
-              <p className="mt-4 font-serif text-3xl font-semibold text-cocoa">{s.name}</p>
-              {s.tagline && <p className="mt-1 text-sm font-medium text-cocoa">{s.tagline}</p>}
-              {s.description && <p className="mt-2 line-clamp-3 text-sm text-cocoa-soft">{s.description}</p>}
-              <span className="mt-auto pt-5 text-sm font-semibold text-cocoa underline-offset-4 group-hover:underline">
-                {s.status === 'coming_soon' ? 'Know more →' : 'Explore →'}
-              </span>
-            </div>
-            {s.image && (
-              <img src={s.image} alt="" loading="lazy" className="hidden w-2/5 object-cover sm:block" />
-            )}
-          </button>
-        ))}
+        {sections.map((s) => <WorkTile key={s.slug} section={s} onPick={onPick} />)}
       </div>
     </section>
   )
@@ -62,8 +58,8 @@ export function WhatWeDo({ sections, onPick }) {
 export function SectionTabs({ sections, active, onPick }) {
   const tabs = [{ slug: '', name: 'All', icon: '✨' }, ...sections]
   return (
-    <div className="sticky top-[6.25rem] z-30 border-b border-sand/70 bg-cream/95 backdrop-blur">
-      <div className="container-x flex gap-2 overflow-x-auto py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
+    <div className="container-x sticky top-[6.75rem] z-30">
+      <div className="glass-bar flex w-fit max-w-full gap-1.5 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
         {tabs.map((t) => {
           const on = active === t.slug
           return (
@@ -73,7 +69,7 @@ export function SectionTabs({ sections, active, onPick }) {
               aria-selected={on}
               onClick={() => onPick(t.slug)}
               className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                on ? 'border-cocoa bg-cocoa text-cream' : 'border-sand bg-white text-cocoa hover:border-cocoa'
+                on ? 'border-cocoa bg-cocoa text-cream' : 'border-transparent text-cocoa hover:bg-white/30'
               }`}
             >
               <span aria-hidden>{t.icon}</span> {t.name}
@@ -93,7 +89,7 @@ export function ProductRail({ params }) {
   if (error) return <ErrorBox error={error} onRetry={reload} />
   if (!data.results.length) return <p className="text-sm text-cocoa-soft">New products coming soon.</p>
   return (
-    <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
+    <div className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
       {data.results.map((p) => (
         <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[23%]">
           <ProductCard product={p} />
@@ -146,7 +142,7 @@ export function CustomOrderCTA({ section }) {
   const wa = whatsappLink(`Hi GenzinIT! I want a custom ${section.name} order. My idea: `)
 
   return (
-    <div className="grid gap-8 overflow-hidden rounded-3xl bg-cocoa p-6 text-cream sm:p-10 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid gap-8 overflow-hidden deep rounded-3xl border border-white/15 bg-cocoa p-6 text-cream sm:p-10 lg:grid-cols-[1fr_1.1fr]">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-light">Made to order</p>
         <h3 className="mt-3 font-serif text-3xl font-semibold sm:text-4xl">Have an idea? Get a quote.</h3>

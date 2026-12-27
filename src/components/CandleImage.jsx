@@ -1,8 +1,10 @@
+import { sized } from '../utils/image'
+
 // Shows the product photo, or a drawn candle jar in the product's colour
 // when there is no photo yet (dummy data has none).
-export default function CandleImage({ product, className = '', flame = false }) {
+export default function CandleImage({ product, className = '', flame = false, width = 600 }) {
   const img = product?.images?.[0]
-  if (img) return <img src={img} alt={product.name} loading="lazy" className={`h-full w-full object-cover ${className}`} />
+  if (img) return <img src={sized(img, width)} alt={product.name} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className}`} />
 
   const color = product?.color || '#E6D5C0'
   if (product?.section_type && product.section_type !== 'candle') {

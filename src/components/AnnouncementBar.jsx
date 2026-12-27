@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStorefront } from '../store/storefront'
+import { useTheme } from '../store/theme'
 import SmartLink from './SmartLink'
 
 const KEY = 'ann-closed'
@@ -11,15 +12,19 @@ export default function AnnouncementBar({ fallback = null }) {
   })
   useEffect(() => { load() }, [load])
 
+  const is3d = useTheme((s) => s.theme) === '3d'
+
   if (closed) return null
   if (!items.length) return loaded ? fallback : <div className="h-8 bg-cocoa" />
-  const { bg_color: bg, text_color: fg } = items[0]
+  // Admin picks the bar colour for candles; the 3D section uses its own.
+  const bg = is3d ? '#031417' : items[0].bg_color
+  const fg = is3d ? '#FFFFFF' : items[0].text_color
   const close = () => {
     setClosed(true)
     try { sessionStorage.setItem(KEY, '1') } catch { /* private mode */ }
   }
   const Item = ({ a }) => (
-    <SmartLink to={a.link} className="mx-8 inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" style={{ color: a.text_color }}>
+    <SmartLink to={a.link} className="mx-8 inline-flex shrink-0 items-center gap-2 whitespace-nowrap hover:underline" style={{ color: is3d ? fg : a.text_color }}>
       <span aria-hidden="true">✦</span>{a.text}
     </SmartLink>
   )
